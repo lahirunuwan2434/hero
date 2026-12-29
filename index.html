@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hero Bike Leasing &amp; Down Payment Calculator — Shan Enterprises</title>
+  <title>Bike Leasing &amp; Down Payment Calculator</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -31,20 +31,60 @@
     };
   </script>
   <style>
+    /* Smooth view transitions & subtle scrollbars */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      position: relative;
       overflow-x: hidden;
     }
 
-    .fade-in {
-      animation: fadeIn 0.28s ease-out forwards;
+    /* Global background image across every page/view (including welcome) */
+    .global-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(6px) saturate(1.1);
+      transform: scale(1.06);
+    }
+    .global-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at center, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.92) 100%);
     }
 
+    /* Welcome & spinning photo animations */
+    @keyframes welcomePop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .welcome-anim {
+      animation: welcomePop 0.7s ease-out forwards;
+    }
+
+    @keyframes spinLogo {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-photo {
+      animation: spinLogo 6s linear infinite;
+    }
+    .spin-photo:hover {
+      animation-play-state: paused;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
     @keyframes fadeIn {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
       }
       to {
         opacity: 1;
@@ -52,50 +92,7 @@
       }
     }
 
-    @keyframes spinSlow {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .logo-spin {
-      animation: spinSlow 9s linear infinite;
-      will-change: transform;
-    }
-
-    .bg-watermark-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background-color: #020617;
-    }
-
-    .bg-watermark-img {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: min(115vmax, 1180px);
-      height: min(115vmax, 1180px);
-      object-fit: cover;
-      border-radius: 9999px;
-      opacity: 0.44;
-      filter: contrast(1.08) saturate(1.18) drop-shadow(0 0 60px rgba(239, 68, 68, 0.25));
-      transform: translate(-50%, -50%) scale(1.04);
-    }
-
-    .bg-watermark-radial {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(2, 6, 23, 0.14) 0%, rgba(2, 6, 23, 0.52) 62%, rgba(2, 6, 23, 0.84) 100%),
-        linear-gradient(180deg, rgba(2, 6, 23, 0.36) 0%, rgba(2, 6, 23, 0.62) 100%);
-    }
-
+    /* Remove number input spinners */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -106,27 +103,69 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-red-600 selection:text-white relative">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
-  <div id="globalBgLayer" class="bg-watermark-layer" aria-hidden="true">
-    <img data-shan-logo="true" alt="" class="bg-watermark-img" />
-    <div class="bg-watermark-radial"></div>
-  </div>
+  <!-- Global Background Layers (Visible on all pages including welcome) -->
+  <div id="globalBg" class="global-bg" aria-hidden="true"></div>
+  <div class="global-bg-overlay" aria-hidden="true"></div>
 
-  <header id="appHeader" class="hidden sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
+  <!-- Welcome / Splash Screen -->
+  <section id="welcomeScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center bg-slate-950/55 backdrop-blur-[3px] transition-opacity duration-500">
+    <div class="welcome-anim flex flex-col items-center max-w-md w-full">
+      <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.35em] text-rose-400 mb-2">
+        Welcome
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-7">
+        Shan Enterprises
+      </h1>
+
+      <!-- Spinning Photo -->
+      <button
+        id="welcomePhotoBtn"
+        type="button"
+        title="Click to view full photo"
+        class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full p-1.5 bg-gradient-to-tr from-rose-500 via-red-500 to-slate-300 shadow-2xl shadow-rose-600/30 mb-8 focus:outline-none focus:ring-4 focus:ring-rose-500/50 cursor-pointer"
+      >
+        <img
+          src="shan.jpeg"
+          alt="Shan Enterprises Logo"
+          class="w-full h-full object-cover rounded-full spin-photo"
+        />
+      </button>
+
+      <!-- Enter Button -->
+      <button
+        id="enterBtn"
+        type="button"
+        class="w-full max-w-xs py-3.5 px-8 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 active:scale-[0.98] text-white font-extrabold text-base tracking-wide shadow-xl shadow-rose-600/30 transition-all cursor-pointer"
+      >
+        Enter
+      </button>
+    </div>
+  </section>
+
+  <!-- Top Navigation Header -->
+  <header id="mainHeader" class="hidden sticky top-0 z-30 bg-slate-950/75 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-full overflow-hidden border border-red-500/50 shadow-lg shadow-red-600/20 group-hover:scale-105 transition-transform bg-slate-900 shrink-0">
-          <img data-shan-logo="true" alt="Shan Enterprises Logo" class="w-full h-full object-cover" />
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 17a2 2 0 104 0 2 2 0 00-4 0zm10 0a2 2 0 104 0 2 2 0 00-4 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17l3-7h5l2 4m-7-4L8 7H6m9 7h2a2 2 0 012 2v1" />
+          </svg>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">HERO Bike Lease Calculator</h1>
-          <p class="text-[11px] text-slate-400 leading-tight">Shan Enterprises</p>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">HERO Lease Calculator</h1>
         </div>
       </button>
 
       <div class="flex items-center gap-2">
-        <button id="headerBackBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 transition-colors">
+        <button id="openPhotoBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-rose-300 hover:text-white transition-colors cursor-pointer">
+          <img src="shan.jpeg" alt="" class="w-4 h-4 rounded-full object-cover" />
+          <span>Photo</span>
+        </button>
+
+        <button id="headerBackBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 transition-colors cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -136,158 +175,58 @@
     </div>
   </header>
 
-  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
-    <nav id="breadcrumb" class="hidden mb-5 text-xs sm:text-sm text-slate-400 flex-wrap items-center gap-1.5" aria-label="Breadcrumb"></nav>
-    <div id="app" class="flex-1 flex flex-col"></div>
+  <!-- Main Content Container -->
+  <main id="mainContent" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Breadcrumb -->
+    <nav id="breadcrumb" class="mb-5 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb"></nav>
+
+    <!-- Dynamic App Views -->
+    <div id="app"></div>
   </main>
 
-  <footer class="relative z-10 mt-auto border-t border-slate-800/70 bg-slate-950/75 backdrop-blur-sm">
+  <!-- Subtle Footer -->
+  <footer id="mainFooter" class="hidden mt-auto border-t border-slate-800/70 bg-slate-950/75 backdrop-blur-sm">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center text-xs text-slate-400 text-center">
-      <span class="font-medium">Developed by Lahiru Bandara</span>
+      <span class="font-medium text-slate-300">Developed by Lahiru Bandara</span>
     </div>
   </footer>
 
+  <!-- Photo Viewer Modal -->
+  <div id="photoModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Photo Preview">
+    <div class="relative max-w-xl w-full rounded-2xl bg-slate-900 border border-slate-700/80 p-3 sm:p-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <span class="text-sm font-bold text-white">Shan Enterprises</span>
+        <button id="closePhotoModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+          Close
+        </button>
+      </div>
+      <img src="shan.jpeg" alt="Shan Enterprises Full Photo" class="w-full max-h-[75vh] object-contain rounded-xl bg-black" />
+    </div>
+  </div>
+
   <script>
-    const SHAN_LOGO_DATA_URI = (function generateFallbackLogoDataURI() {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return "";
+    const LOGO_SRC = "shan.jpeg";
+    document.getElementById("globalBg").style.setProperty("--bg-image", `url("${LOGO_SRC}")`);
 
-        const cx = 256;
-        const cy = 256;
-
-        const outerGrad = ctx.createLinearGradient(0, 0, 512, 512);
-        outerGrad.addColorStop(0, "#f8fafc");
-        outerGrad.addColorStop(0.25, "#64748b");
-        outerGrad.addColorStop(0.5, "#ef4444");
-        outerGrad.addColorStop(0.75, "#cbd5e1");
-        outerGrad.addColorStop(1, "#334155");
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 246, 0, Math.PI * 2);
-        ctx.fillStyle = outerGrad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 224, 0, Math.PI * 2);
-        const innerGrad = ctx.createRadialGradient(cx, cy - 40, 30, cx, cy, 224);
-        innerGrad.addColorStop(0, "#27060a");
-        innerGrad.addColorStop(0.6, "#09090b");
-        innerGrad.addColorStop(1, "#020617");
-        ctx.fillStyle = innerGrad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 212, 0, Math.PI * 2);
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
-        ctx.stroke();
-
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath();
-        ctx.moveTo(192, 72);
-        ctx.lineTo(222, 72);
-        ctx.lineTo(222, 148);
-        ctx.lineTo(192, 132);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(232, 82);
-        ctx.lineTo(256, 108);
-        ctx.lineTo(232, 134);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#ff2a2a";
-        ctx.font = "900 44px Inter, Arial, sans-serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText("Hero", 266, 110);
-
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "700 14px Inter, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("AUTHORISED SALES DEALER", cx, 166);
-
-        ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 6;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(118, 224);
-        ctx.quadraticCurveTo(190, 182, 275, 200);
-        ctx.quadraticCurveTo(335, 175, 392, 218);
-        ctx.stroke();
-
-        const shanGrad = ctx.createLinearGradient(0, 235, 0, 325);
-        shanGrad.addColorStop(0, "#fca5a5");
-        shanGrad.addColorStop(0.35, "#ef4444");
-        shanGrad.addColorStop(0.7, "#991b1b");
-        shanGrad.addColorStop(1, "#450a0a");
-        ctx.fillStyle = shanGrad;
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 3;
-        ctx.font = "900 84px Inter, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.strokeText("SHAN", cx, 290);
-        ctx.fillText("SHAN", cx, 290);
-
-        ctx.fillStyle = "#f1f5f9";
-        ctx.font = "800 34px Inter, Arial, sans-serif";
-        ctx.fillText("ENTERPRISES", cx, 342);
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "600 14px Inter, Arial, sans-serif";
-        ctx.fillText("MOTOR BIKE DEALER", cx, 376);
-
-        ctx.fillStyle = "#f87171";
-        ctx.font = "700 16px Inter, Arial, sans-serif";
-        ctx.fillText("THIRAPPANE", cx, 408);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "italic 600 22px Inter, Arial, sans-serif";
-        ctx.fillText("Your Ride Our Pride", cx, 450);
-
-        return canvas.toDataURL("image/jpeg", 0.92);
-      } catch (err) {
-        return "";
-      }
-    })();
-
-    function hydrateShanLogos() {
-      const imgs = document.querySelectorAll('img[data-shan-logo="true"]');
-      imgs.forEach((img) => {
-        if (img.dataset.hydrated === "true") return;
-        img.dataset.hydrated = "true";
-
-        img.onerror = function onLogoError() {
-          if (this.dataset.fallbackApplied === "true") return;
-          this.dataset.fallbackApplied = "true";
-          if (SHAN_LOGO_DATA_URI) {
-            this.src = SHAN_LOGO_DATA_URI;
-          }
-        };
-
-        const probe = new Image();
-        probe.onload = () => {
-          img.src = "./shan.jpeg";
-        };
-        probe.onerror = () => {
-          if (SHAN_LOGO_DATA_URI) {
-            img.dataset.fallbackApplied = "true";
-            img.src = SHAN_LOGO_DATA_URI;
-          }
-        };
-        img.src = SHAN_LOGO_DATA_URI || "./shan.jpeg";
-        probe.src = "./shan.jpeg";
-      });
-    }
-
+    /**
+     * Exact Bike Data from the Excel file (prices in LKR, t1 = 1st method Total, t2 = 2nd method Total)
+     */
     const BIKE_DATA = {
+      HONDA: [
+        { name: "Dio 110 Normal", price: 690000, t1: 63390, t2: 48390 },
+        { name: "Dio 110 Digital", price: 740000, t1: 64390, t2: 49390 },
+        { name: "Dio 125 Normal", price: 790000, t1: 65390, t2: 50390 },
+        { name: "Dio Digital", price: 840000, t1: 66391, t2: 51391 }
+      ],
+      BAJAJ: [
+        { name: "Ct 100", price: 599950, t1: 72949, t2: 57949 },
+        { name: "Discover 125", price: 729950, t1: 74950, t2: 59950 },
+        { name: "Pulsar N160 Normal", price: 894950, t1: 79250, t2: 64250 },
+        { name: "Pulsar N160 Premium", price: 979950, t1: 79751, t2: 64751 },
+        { name: "Platina", price: 639950, t1: 73750, t2: 58750 },
+        { name: "Pulsar NS125", price: 795950, t1: 76870, t2: null },
+        { name: "Pulsar NS200", price: 1124950, t1: 83050, t2: null }
+      ],
       HERO: [
         { name: "Xoom 110", price: 674900, t1: 77248, t2: 57495 },
         { name: "Xoom 110 FI", price: 695950, t1: 77668, t2: 58546.5 },
@@ -295,8 +234,25 @@
         { name: "Xoom 125R", price: 809900, t1: 79943, t2: 64240 },
         { name: "HF DELUX", price: 560400, t1: 74962, t2: 51774 },
         { name: "Hunk", price: 892400, t1: 78936, t2: 68363 },
-        { name: "Xtream 125", price: 759400, t1: 78936, t2: null }
+        { name: "Xtream 125", price: 759400, t1: 78936, t2: null, t1Only: true }
+      ],
+      YAMAHA: [
+        { name: "Ray ZR 113", price: 689900, t1: 74909, t2: 55606 },
+        { name: "Ray ZR 113 Street Rally", price: 719900, t1: 75508, t2: 57105 },
+        { name: "Ray ZR 125", price: 824900, t1: 77605, t2: 62352 },
+        { name: "Ray ZR 125Street Rally", price: 854900, t1: 78202, t2: 63849 },
+        { name: "FZ Ver 2", price: 1069900, t1: 82496, t2: 74593 },
+        { name: "FZ Ver 4 FI New", price: 1229900, t1: 85689, t2: 82586 },
+        { name: "FZ Ver 4 FI Hybrid", price: 1289900, t1: 86887, t2: 85584 },
+        { name: "MT 15", price: 1479900, t1: 90681, t2: null }
       ]
+    };
+
+    const brandMeta = {
+      HONDA: { color: "from-red-500/20 to-rose-600/5 border-red-500/30 hover:border-red-400/60", badge: "text-red-400 bg-red-500/10" },
+      BAJAJ: { color: "from-blue-500/20 to-sky-600/5 border-blue-500/30 hover:border-blue-400/60", badge: "text-sky-400 bg-sky-500/10" },
+      HERO: { color: "from-emerald-500/20 to-teal-600/5 border-emerald-500/30 hover:border-emerald-400/60", badge: "text-emerald-400 bg-emerald-500/10" },
+      YAMAHA: { color: "from-indigo-500/20 to-violet-600/5 border-indigo-500/30 hover:border-indigo-400/60", badge: "text-indigo-400 bg-indigo-500/10" }
     };
 
     const tenures = [
@@ -327,175 +283,141 @@
       return principal * ((r * factor) / (factor - 1));
     }
 
-    let currentState = { view: "welcome", brand: "HERO", modelIndex: null };
+    // Lock to HERO only after entering
+    const ACTIVE_BRAND = "HERO";
+    let currentState = { view: "welcome", brand: ACTIVE_BRAND, modelIndex: null };
 
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const mainHeader = document.getElementById("mainHeader");
+    const mainContent = document.getElementById("mainContent");
+    const mainFooter = document.getElementById("mainFooter");
     const appEl = document.getElementById("app");
-    const appHeaderEl = document.getElementById("appHeader");
     const breadcrumbEl = document.getElementById("breadcrumb");
     const headerBackBtn = document.getElementById("headerBackBtn");
     const brandHomeBtn = document.getElementById("brandHomeBtn");
 
-    function buildHash(state) {
-      if (state.view === "welcome") return "#welcome";
-      if (state.view === "brand") return "#brand=HERO";
-      if (state.view === "calc" && state.modelIndex !== null) {
-        return `#brand=HERO&model=${state.modelIndex}`;
-      }
-      return "#welcome";
+    // Photo modal controls
+    const photoModal = document.getElementById("photoModal");
+    const openPhotoBtn = document.getElementById("openPhotoBtn");
+    const closePhotoModalBtn = document.getElementById("closePhotoModalBtn");
+    const welcomePhotoBtn = document.getElementById("welcomePhotoBtn");
+
+    function openPhotoModal() {
+      photoModal.classList.remove("hidden");
+    }
+    function closePhotoModal() {
+      photoModal.classList.add("hidden");
     }
 
+    openPhotoBtn.addEventListener("click", openPhotoModal);
+    welcomePhotoBtn.addEventListener("click", openPhotoModal);
+    closePhotoModalBtn.addEventListener("click", closePhotoModal);
+    photoModal.addEventListener("click", (e) => {
+      if (e.target === photoModal) closePhotoModal();
+    });
+
     function navigateTo(nextState, replace = false) {
-      const normalized = {
-        view: nextState.view || "welcome",
-        brand: "HERO",
-        modelIndex: nextState.view === "calc" ? nextState.modelIndex : null
-      };
-      currentState = normalized;
-      const hash = buildHash(normalized);
+      currentState = nextState;
+      const hash = buildHash(nextState);
       try {
         if (replace) {
-          history.replaceState(normalized, "", hash);
+          history.replaceState(nextState, "", hash);
         } else {
-          history.pushState(normalized, "", hash);
+          history.pushState(nextState, "", hash);
         }
       } catch (e) {}
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function buildHash(state) {
+      if (state.view === "welcome") return "#welcome";
+      if (state.view === "calc" && state.modelIndex !== null) {
+        return `#brand=HERO&model=${state.modelIndex}`;
+      }
+      return "#hero";
+    }
+
+    function enterHeroApp() {
+      welcomeScreen.classList.add("opacity-0");
+      setTimeout(() => {
+        welcomeScreen.classList.add("hidden");
+        mainHeader.classList.remove("hidden");
+        mainContent.classList.remove("hidden");
+        mainFooter.classList.remove("hidden");
+        navigateTo({ view: "brand", brand: ACTIVE_BRAND, modelIndex: null });
+      }, 220);
+    }
+
+    document.getElementById("enterBtn").addEventListener("click", enterHeroApp);
+
     function goBack() {
       if (currentState.view === "calc") {
-        navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
-      } else if (currentState.view === "brand") {
-        navigateTo({ view: "welcome", brand: "HERO", modelIndex: null });
+        navigateTo({ view: "brand", brand: ACTIVE_BRAND, modelIndex: null });
+      } else {
+        welcomeScreen.classList.remove("hidden");
+        requestAnimationFrame(() => welcomeScreen.classList.remove("opacity-0"));
+        mainHeader.classList.add("hidden");
+        mainContent.classList.add("hidden");
+        mainFooter.classList.add("hidden");
+        currentState = { view: "welcome", brand: ACTIVE_BRAND, modelIndex: null };
       }
     }
 
     headerBackBtn.addEventListener("click", goBack);
     brandHomeBtn.addEventListener("click", () => {
-      navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
+      navigateTo({ view: "brand", brand: ACTIVE_BRAND, modelIndex: null });
     });
 
     window.addEventListener("popstate", (event) => {
       if (event.state && event.state.view) {
-        currentState = {
-          view: event.state.view,
-          brand: "HERO",
-          modelIndex: event.state.modelIndex ?? null
-        };
+        currentState = event.state;
       } else {
-        currentState = { view: "welcome", brand: "HERO", modelIndex: null };
+        currentState = { view: "brand", brand: ACTIVE_BRAND, modelIndex: null };
       }
       render();
     });
 
     function renderHeaderControls() {
-      if (currentState.view === "welcome") {
-        appHeaderEl.classList.add("hidden");
-        breadcrumbEl.classList.add("hidden");
-        headerBackBtn.classList.add("hidden");
-        headerBackBtn.classList.remove("inline-flex");
-        return;
+      if (currentState.view === "calc") {
+        headerBackBtn.classList.remove("hidden");
+        headerBackBtn.classList.add("inline-flex");
+        const bike = BIKE_DATA[ACTIVE_BRAND][currentState.modelIndex];
+        breadcrumbEl.innerHTML = `
+          <button type="button" data-nav="hero" class="hover:text-white transition-colors cursor-pointer">HERO</button>
+          <span class="text-slate-500">/</span>
+          <span class="text-slate-200 font-medium">${bike.name}</span>
+        `;
+      } else {
+        headerBackBtn.classList.remove("hidden");
+        headerBackBtn.classList.add("inline-flex");
+        breadcrumbEl.innerHTML = `<span class="text-emerald-300 font-semibold">HERO Models</span>`;
       }
 
-      appHeaderEl.classList.remove("hidden");
-      breadcrumbEl.classList.remove("hidden");
-      headerBackBtn.classList.remove("hidden");
-      headerBackBtn.classList.add("inline-flex");
-
-      if (currentState.view === "brand") {
-        breadcrumbEl.innerHTML = `
-          <button type="button" data-nav="welcome" class="hover:text-white transition-colors">Welcome</button>
-          <span class="text-slate-600">/</span>
-          <span class="text-slate-200 font-medium">HERO</span>
-        `;
-      } else if (currentState.view === "calc") {
-        const bike = BIKE_DATA.HERO[currentState.modelIndex];
-        breadcrumbEl.innerHTML = `
-          <button type="button" data-nav="welcome" class="hover:text-white transition-colors">Welcome</button>
-          <span class="text-slate-600">/</span>
-          <button type="button" data-nav="brand" class="hover:text-white transition-colors">HERO</button>
-          <span class="text-slate-600">/</span>
-          <span class="text-slate-200 font-medium">${bike ? bike.name : "Calculator"}</span>
-        `;
-      }
-
-      breadcrumbEl.querySelectorAll("[data-nav]").forEach((btn) => {
+      breadcrumbEl.querySelectorAll("[data-nav]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const target = btn.getAttribute("data-nav");
-          if (target === "welcome") {
-            navigateTo({ view: "welcome", brand: "HERO", modelIndex: null });
-          } else if (target === "brand") {
-            navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
-          }
+          navigateTo({ view: "brand", brand: ACTIVE_BRAND, modelIndex: null });
         });
       });
     }
 
     function render() {
+      if (currentState.view === "welcome") return;
       renderHeaderControls();
-
-      if (currentState.view === "brand") {
-        renderHeroModelsView();
-      } else if (currentState.view === "calc" && BIKE_DATA.HERO[currentState.modelIndex]) {
-        renderCalculatorView(currentState.modelIndex);
+      if (currentState.view === "calc" && BIKE_DATA[ACTIVE_BRAND]?.[currentState.modelIndex]) {
+        renderCalculatorView(ACTIVE_BRAND, currentState.modelIndex);
       } else {
-        renderWelcomeView();
+        renderModelsView(ACTIVE_BRAND);
       }
-
-      document.querySelectorAll('img[data-shan-logo="true"]').forEach((img) => {
-        delete img.dataset.hydrated;
-      });
-      hydrateShanLogos();
     }
 
-    function renderWelcomeView() {
-      appEl.innerHTML = `
-        <section class="fade-in flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12">
-          <div class="w-full max-w-md rounded-3xl bg-slate-950/65 backdrop-blur-md border border-slate-700/70 p-8 sm:p-10 shadow-2xl shadow-black/50 flex flex-col items-center">
-            <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white mb-7">
-              Welcome
-            </h1>
-
-            <div class="relative w-44 h-44 sm:w-52 sm:h-52 mb-8 flex items-center justify-center">
-              <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600/35 via-rose-500/10 to-slate-200/20 blur-md"></div>
-              <div class="relative w-full h-full rounded-full p-1.5 bg-gradient-to-tr from-red-500 via-slate-200 to-red-600 shadow-2xl logo-spin">
-                <img
-                  data-shan-logo="true"
-                  alt="Shan Enterprises Hero Authorised Sales Dealer Logo"
-                  class="w-full h-full rounded-full object-cover bg-slate-950"
-                />
-              </div>
-            </div>
-
-            <button
-              id="enterAppBtn"
-              type="button"
-              class="w-full sm:w-auto min-w-[200px] px-9 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-red-600/30 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-400"
-            >
-              Enter
-            </button>
-          </div>
-        </section>
-      `;
-
-      document.getElementById("enterAppBtn").addEventListener("click", () => {
-        navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
-      });
-    }
-
-    function renderHeroModelsView() {
-      const models = BIKE_DATA.HERO;
+    function renderModelsView(brand) {
+      const models = BIKE_DATA[brand];
 
       appEl.innerHTML = `
         <section class="fade-in">
-          <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider text-red-300 bg-red-500/15 border border-red-500/30 mb-2">
-                Authorised Dealer
-              </span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">HERO Models</h2>
-            </div>
+          <div class="mb-6">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">${brand} Models</h2>
           </div>
 
           <div class="grid grid-cols-1 gap-3">
@@ -503,13 +425,13 @@
               <button
                 type="button"
                 data-model-idx="${idx}"
-                class="group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-slate-950/65 backdrop-blur-md hover:bg-slate-900/80 border border-slate-800/90 hover:border-red-500/60 transition-all duration-150 text-left focus:outline-none focus:ring-2 focus:ring-red-500"
+                class="group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-slate-900/85 backdrop-blur-md hover:bg-slate-800/90 border border-slate-700/70 hover:border-emerald-400/70 transition-all duration-150 text-left focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
-                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-red-200 transition-colors">${bike.name}</h3>
+                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-emerald-200 transition-colors">${bike.name}</h3>
 
                 <div class="flex items-center justify-between sm:justify-end gap-4">
                   <span class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums">${formatLKR(bike.price)}</span>
-                  <div class="w-8 h-8 rounded-lg bg-slate-950/80 border border-slate-700/60 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:border-red-500/50 transition-all shrink-0">
+                  <div class="w-8 h-8 rounded-lg bg-slate-950/70 border border-slate-700/60 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:border-emerald-500/50 transition-all shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
@@ -521,28 +443,29 @@
         </section>
       `;
 
-      appEl.querySelectorAll("[data-model-idx]").forEach((item) => {
+      appEl.querySelectorAll("[data-model-idx]").forEach(item => {
         item.addEventListener("click", () => {
           const modelIndex = parseInt(item.getAttribute("data-model-idx"), 10);
-          navigateTo({ view: "calc", brand: "HERO", modelIndex });
+          navigateTo({ view: "calc", brand, modelIndex });
         });
       });
     }
 
-    function renderCalculatorView(modelIndex) {
-      const bike = BIKE_DATA.HERO[modelIndex];
+    function renderCalculatorView(brand, modelIndex) {
+      const bike = BIKE_DATA[brand][modelIndex];
+      const meta = brandMeta[brand] || brandMeta.HERO;
 
       appEl.innerHTML = `
         <section class="fade-in space-y-6">
-          <div class="rounded-2xl bg-slate-950/70 backdrop-blur-md border border-slate-800 p-5 sm:p-6 shadow-xl">
+          <div class="rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/70 p-5 sm:p-6 shadow-xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
               <div>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 mb-2">
-                  HERO
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${meta.badge} mb-2">
+                  ${brand}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${bike.name}</h2>
               </div>
-              <div class="sm:text-right bg-slate-950/80 border border-slate-800/80 rounded-xl px-4 py-3">
+              <div class="sm:text-right bg-slate-950/75 border border-slate-800/80 rounded-xl px-4 py-3">
                 <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bike Price</span>
                 <span class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">${formatLKR(bike.price)}</span>
               </div>
@@ -562,12 +485,12 @@
                     min="0"
                     step="any"
                     placeholder="Enter down payment amount (e.g., 250000)"
-                    class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all tabular-nums"
+                    class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-slate-950/85 border border-slate-700 text-white placeholder-slate-500 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all tabular-nums"
                   />
                 </div>
                 <button
                   type="submit"
-                  class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-red-600/25 transition-all cursor-pointer"
+                  class="px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
                 >
                   Process
                 </button>
@@ -576,7 +499,7 @@
             </form>
           </div>
 
-          <div id="resultsContainer" class="hidden grid grid-cols-1 gap-5"></div>
+          <div id="resultsContainer" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </section>
       `;
 
@@ -585,14 +508,11 @@
       const validationMsg = document.getElementById("validationMsg");
       const resultsContainer = document.getElementById("resultsContainer");
 
-      if (window.innerWidth >= 640) {
-        input.focus();
-      }
+      if (window.innerWidth >= 640) input.focus();
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const rawVal = input.value.trim();
-
         validationMsg.classList.add("hidden");
         validationMsg.textContent = "";
 
@@ -603,7 +523,6 @@
         }
 
         const downPayment = Number(rawVal);
-
         if (downPayment < 0) {
           showValidation("Down Payment cannot be a negative amount.");
           resultsContainer.classList.add("hidden");
@@ -612,14 +531,29 @@
 
         const card1HTML = buildMethodCard({
           title: "1st Method - Special Downpayment",
-          limitPct: 60,
+          limitPct: 70,
           bikePrice: bike.price,
           downPayment,
           totalDeduction: bike.t1,
-          isAvailable: bike.t1 !== null
+          isAvailable: bike.t1 !== null,
+          below60OnlyTenures: Boolean(bike.t1Only)
         });
 
-        resultsContainer.innerHTML = card1HTML;
+        if (bike.t1Only) {
+          resultsContainer.className = "grid grid-cols-1 gap-5";
+          resultsContainer.innerHTML = card1HTML;
+        } else {
+          resultsContainer.className = "grid grid-cols-1 lg:grid-cols-2 gap-5";
+          const card2HTML = buildMethodCard({
+            title: "02nd Method - Normal Process",
+            limitPct: 75,
+            bikePrice: bike.price,
+            downPayment,
+            totalDeduction: bike.t2,
+            isAvailable: bike.t2 !== null
+          });
+          resultsContainer.innerHTML = card1HTML + card2HTML;
+        }
         resultsContainer.classList.remove("hidden");
         resultsContainer.classList.add("fade-in");
       });
@@ -630,10 +564,10 @@
       }
     }
 
-    function buildMethodCard({ title, limitPct, bikePrice, downPayment, totalDeduction, isAvailable }) {
+    function buildMethodCard({ title, limitPct, bikePrice, downPayment, totalDeduction, isAvailable, below60OnlyTenures = false }) {
       if (!isAvailable) {
         return `
-          <article class="rounded-2xl bg-slate-950/70 backdrop-blur-md border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+          <article class="rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
                 <h3 class="text-lg font-extrabold text-white">${title}</h3>
@@ -651,30 +585,25 @@
       const loanAmount = Math.max(0, rawLoanAmount);
       const ltvRatio = (rawLoanAmount / bikePrice) * 100;
       const isApproved = downPayment >= totalDeduction && ltvRatio <= limitPct;
+      const showTenures = isApproved && (!below60OnlyTenures || ltvRatio < 60);
 
       const statusBadge = isApproved
-        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-             <span class="text-sm leading-none">&#10003;</span> Approved
-           </span>`
-        : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
-             <span class="text-sm leading-none">&#10007;</span> Not eligible
-           </span>`;
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">&#10003; Approved</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">&#10007; Not eligible</span>`;
 
       const borderAccent = isApproved ? "border-emerald-500/35" : "border-rose-500/35";
 
       return `
-        <article class="rounded-2xl bg-slate-950/70 backdrop-blur-md border ${borderAccent} p-5 sm:p-6 shadow-xl flex flex-col">
+        <article class="rounded-2xl bg-slate-900/85 backdrop-blur-md border ${borderAccent} p-5 sm:p-6 shadow-xl flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
             <h3 class="text-lg font-extrabold text-white">${title}</h3>
             ${statusBadge}
           </div>
 
-          ${isApproved ? `
+          ${showTenures ? `
             <div class="mt-5">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-                Monthly Installments
-              </h4>
-              <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/70">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Monthly Installments</h4>
+              <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/65">
                 <table class="w-full text-sm">
                   <thead>
                     <tr class="bg-slate-900/90 text-slate-400 text-[11px] uppercase tracking-wider">
@@ -684,7 +613,7 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-800/70">
-                    ${tenures.map((t) => {
+                    ${tenures.map(t => {
                       const emi = calculateEMI(loanAmount, t.months);
                       return `
                         <tr class="hover:bg-slate-900/60 transition-colors">
@@ -698,6 +627,10 @@
                 </table>
               </div>
             </div>
+          ` : isApproved ? `
+            <div class="mt-6 p-6 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
+              <p class="text-sm font-semibold text-amber-200">Installments shown only when LTV is below 60%</p>
+            </div>
           ` : `
             <div class="mt-6 p-6 rounded-xl bg-rose-500/10 border border-rose-500/25 text-center">
               <p class="text-base font-bold text-rose-300">Not eligible</p>
@@ -708,8 +641,9 @@
     }
 
     (function init() {
-      hydrateShanLogos();
-      navigateTo({ view: "welcome", brand: "HERO", modelIndex: null }, true);
+      try {
+        history.replaceState({ view: "welcome", brand: ACTIVE_BRAND, modelIndex: null }, "", "#welcome");
+      } catch (e) {}
     })();
   </script>
 </body>
