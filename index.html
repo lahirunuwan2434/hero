@@ -31,7 +31,6 @@
     };
   </script>
   <style>
-    /* Smooth view transitions & subtle scrollbars */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -53,7 +52,6 @@
       }
     }
 
-    /* Continuous smooth rotation for Welcome logo */
     @keyframes spinSlow {
       from {
         transform: rotate(0deg);
@@ -68,7 +66,6 @@
       will-change: transform;
     }
 
-    /* Persistent multi-layer background watermark across all views */
     .bg-watermark-layer {
       position: fixed;
       inset: 0;
@@ -99,7 +96,6 @@
         linear-gradient(180deg, rgba(2, 6, 23, 0.36) 0%, rgba(2, 6, 23, 0.62) 100%);
     }
 
-    /* Remove number input spinners */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -112,17 +108,11 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-red-600 selection:text-white relative">
 
-  <!-- Persistent Background Watermark Layer (Always visible across Welcome, HERO Models, and Calculator) -->
   <div id="globalBgLayer" class="bg-watermark-layer" aria-hidden="true">
-    <img
-      data-shan-logo="true"
-      alt=""
-      class="bg-watermark-img"
-    />
+    <img data-shan-logo="true" alt="" class="bg-watermark-img" />
     <div class="bg-watermark-radial"></div>
   </div>
 
-  <!-- Top Navigation Header (Hidden on Welcome screen for clean splash experience) -->
   <header id="appHeader" class="hidden sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
@@ -146,16 +136,11 @@
     </div>
   </header>
 
-  <!-- Main Content Container -->
   <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
-    <!-- Breadcrumb -->
     <nav id="breadcrumb" class="hidden mb-5 text-xs sm:text-sm text-slate-400 flex-wrap items-center gap-1.5" aria-label="Breadcrumb"></nav>
-
-    <!-- Dynamic App Views -->
     <div id="app" class="flex-1 flex flex-col"></div>
   </main>
 
-  <!-- Subtle Footer -->
   <footer class="relative z-10 mt-auto border-t border-slate-800/70 bg-slate-950/75 backdrop-blur-sm">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center text-xs text-slate-400 text-center">
       <span class="font-medium">Developed by Lahiru Bandara</span>
@@ -163,12 +148,6 @@
   </footer>
 
   <script>
-    /**
-     * Self-contained Shan Enterprises logo resolver:
-     * 1. Attempts external 'shan.jpeg' when served alongside the file.
-     * 2. Falls back to a high-resolution Canvas-rendered Data URI matching shan.jpeg
-     *    so the logo is NEVER missing even when opened standalone or on another device.
-     */
     const SHAN_LOGO_DATA_URI = (function generateFallbackLogoDataURI() {
       try {
         const canvas = document.createElement("canvas");
@@ -180,7 +159,6 @@
         const cx = 256;
         const cy = 256;
 
-        // Outer metallic ring
         const outerGrad = ctx.createLinearGradient(0, 0, 512, 512);
         outerGrad.addColorStop(0, "#f8fafc");
         outerGrad.addColorStop(0.25, "#64748b");
@@ -193,7 +171,6 @@
         ctx.fillStyle = outerGrad;
         ctx.fill();
 
-        // Dark inner disc
         ctx.beginPath();
         ctx.arc(cx, cy, 224, 0, Math.PI * 2);
         const innerGrad = ctx.createRadialGradient(cx, cy - 40, 30, cx, cy, 224);
@@ -203,14 +180,12 @@
         ctx.fillStyle = innerGrad;
         ctx.fill();
 
-        // Red inner accent ring
         ctx.beginPath();
         ctx.arc(cx, cy, 212, 0, Math.PI * 2);
         ctx.lineWidth = 5;
         ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
         ctx.stroke();
 
-        // Stylized Hero emblem mark
         ctx.fillStyle = "#ef4444";
         ctx.beginPath();
         ctx.moveTo(192, 72);
@@ -228,20 +203,17 @@
         ctx.closePath();
         ctx.fill();
 
-        // "Hero" wordmark
         ctx.fillStyle = "#ff2a2a";
         ctx.font = "900 44px Inter, Arial, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText("Hero", 266, 110);
 
-        // Dealer subtitle
         ctx.fillStyle = "#e2e8f0";
         ctx.font = "700 14px Inter, Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("AUTHORISED SALES DEALER", cx, 166);
 
-        // Stylized bike silhouette line
         ctx.strokeStyle = "#f8fafc";
         ctx.lineWidth = 6;
         ctx.lineCap = "round";
@@ -251,7 +223,6 @@
         ctx.quadraticCurveTo(335, 175, 392, 218);
         ctx.stroke();
 
-        // "SHAN" bold metallic red title
         const shanGrad = ctx.createLinearGradient(0, 235, 0, 325);
         shanGrad.addColorStop(0, "#fca5a5");
         shanGrad.addColorStop(0.35, "#ef4444");
@@ -265,12 +236,10 @@
         ctx.strokeText("SHAN", cx, 290);
         ctx.fillText("SHAN", cx, 290);
 
-        // "ENTERPRISES"
         ctx.fillStyle = "#f1f5f9";
         ctx.font = "800 34px Inter, Arial, sans-serif";
         ctx.fillText("ENTERPRISES", cx, 342);
 
-        // Sub-labels
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "600 14px Inter, Arial, sans-serif";
         ctx.fillText("MOTOR BIKE DEALER", cx, 376);
@@ -289,10 +258,6 @@
       }
     })();
 
-    /**
-     * Hydrate all logo <img> elements with external shan.jpeg first,
-     * falling back automatically to the embedded Canvas Data URI.
-     */
     function hydrateShanLogos() {
       const imgs = document.querySelectorAll('img[data-shan-logo="true"]');
       imgs.forEach((img) => {
@@ -307,8 +272,6 @@
           }
         };
 
-        // Start with embedded data URI if running from file:// or if external load fails,
-        // while also attempting external ./shan.jpeg when available.
         const probe = new Image();
         probe.onload = () => {
           img.src = "./shan.jpeg";
@@ -324,48 +287,18 @@
       });
     }
 
-    /**
-     * Exact Bike Data from the Excel file (prices in LKR, t1 = 1st method Total, t2 = 2nd method Total)
-     */
     const BIKE_DATA = {
-      HONDA: [
-        { name: "Dio 110 Normal", price: 690000, t1: 63390, t2: 48390 },
-        { name: "Dio 110 Digital", price: 740000, t1: 64390, t2: 49390 },
-        { name: "Dio 125 Normal", price: 790000, t1: 65390, t2: 50390 },
-        { name: "Dio Digital", price: 840000, t1: 66391, t2: 51391 }
-      ],
-      BAJAJ: [
-        { name: "Ct 100", price: 599950, t1: 72949, t2: 57949 },
-        { name: "Discover 125", price: 729950, t1: 74950, t2: 59950 },
-        { name: "Pulsar N160 Normal", price: 894950, t1: 79250, t2: 64250 },
-        { name: "Pulsar N160 Premium", price: 979950, t1: 79751, t2: 64751 },
-        { name: "Platina", price: 639950, t1: 73750, t2: 58750 },
-        { name: "Pulsar NS125", price: 795950, t1: 76870, t2: null },
-        { name: "Pulsar NS200", price: 1124950, t1: 83050, t2: null }
-      ],
       HERO: [
         { name: "Xoom 110", price: 674900, t1: 77248, t2: 57495 },
         { name: "Xoom 110 FI", price: 695950, t1: 77668, t2: 58546.5 },
         { name: "Xoom 110 Combat", price: 699900, t1: 77748, t2: 58745 },
         { name: "Xoom 125R", price: 809900, t1: 79943, t2: 64240 },
         { name: "HF DELUX", price: 560400, t1: 74962, t2: 51774 },
-        { name: "Hunk", price: 892400, t1: 78936, t2: 68363 }
-      ],
-      YAMAHA: [
-        { name: "Ray ZR 113", price: 689900, t1: 74909, t2: 55606 },
-        { name: "Ray ZR 113 Street Rally", price: 719900, t1: 75508, t2: 57105 },
-        { name: "Ray ZR 125", price: 824900, t1: 77605, t2: 62352 },
-        { name: "Ray ZR 125Street Rally", price: 854900, t1: 78202, t2: 63849 },
-        { name: "FZ Ver 2", price: 1069900, t1: 82496, t2: 74593 },
-        { name: "FZ Ver 4 FI New", price: 1229900, t1: 85689, t2: 82586 },
-        { name: "FZ Ver 4 FI Hybrid", price: 1289900, t1: 86887, t2: 85584 },
-        { name: "MT 15", price: 1479900, t1: 90681, t2: null }
+        { name: "Hunk", price: 892400, t1: 78936, t2: 68363 },
+        { name: "Xtream 125", price: 759400, t1: 78936, t2: null }
       ]
     };
 
-    /**
-     * Lease tenure configurations (in months)
-     */
     const tenures = [
       { label: "1 Year", months: 12 },
       { label: "1.5 Years", months: 18 },
@@ -376,7 +309,7 @@
       { label: "4 Years", months: 48 }
     ];
 
-    const ANNUAL_RATE = 0.33; // 33% annual interest rate
+    const ANNUAL_RATE = 0.33;
     const MONTHLY_RATE = ANNUAL_RATE / 12;
 
     function formatLKR(amount, decimals = 0) {
@@ -394,10 +327,6 @@
       return principal * ((r * factor) / (factor - 1));
     }
 
-    /**
-     * Application state managed via HTML5 History API.
-     * Starts on 'welcome', then navigates to 'brand' with brand: 'HERO'.
-     */
     let currentState = { view: "welcome", brand: "HERO", modelIndex: null };
 
     const appEl = document.getElementById("app");
@@ -429,9 +358,7 @@
         } else {
           history.pushState(normalized, "", hash);
         }
-      } catch (e) {
-        // Fallback if pushState is restricted in sandboxed iframes
-      }
+      } catch (e) {}
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -516,16 +443,12 @@
         renderWelcomeView();
       }
 
-      // Ensure every newly rendered logo <img> has its fallback & source hydrated
       document.querySelectorAll('img[data-shan-logo="true"]').forEach((img) => {
         delete img.dataset.hydrated;
       });
       hydrateShanLogos();
     }
 
-    /**
-     * 1. Welcome Splash Screen
-     */
     function renderWelcomeView() {
       appEl.innerHTML = `
         <section class="fade-in flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12">
@@ -534,7 +457,6 @@
               Welcome
             </h1>
 
-            <!-- Spinning Logo Frame -->
             <div class="relative w-44 h-44 sm:w-52 sm:h-52 mb-8 flex items-center justify-center">
               <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600/35 via-rose-500/10 to-slate-200/20 blur-md"></div>
               <div class="relative w-full h-full rounded-full p-1.5 bg-gradient-to-tr from-red-500 via-slate-200 to-red-600 shadow-2xl logo-spin">
@@ -562,9 +484,6 @@
       });
     }
 
-    /**
-     * 2. HERO Models View (ONLY HERO bike models)
-     */
     function renderHeroModelsView() {
       const models = BIKE_DATA.HERO;
 
@@ -610,9 +529,6 @@
       });
     }
 
-    /**
-     * 3. Calculator View: Down Payment Input + 1st & 2nd Method Results
-     */
     function renderCalculatorView(modelIndex) {
       const bike = BIKE_DATA.HERO[modelIndex];
 
@@ -660,7 +576,7 @@
             </form>
           </div>
 
-          <div id="resultsContainer" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+          <div id="resultsContainer" class="hidden grid grid-cols-1 gap-5"></div>
         </section>
       `;
 
@@ -696,23 +612,14 @@
 
         const card1HTML = buildMethodCard({
           title: "1st Method - Special Downpayment",
-          limitPct: 70,
+          limitPct: 60,
           bikePrice: bike.price,
           downPayment,
           totalDeduction: bike.t1,
           isAvailable: bike.t1 !== null
         });
 
-        const card2HTML = buildMethodCard({
-          title: "02nd Method - Normal Process",
-          limitPct: 75,
-          bikePrice: bike.price,
-          downPayment,
-          totalDeduction: bike.t2,
-          isAvailable: bike.t2 !== null
-        });
-
-        resultsContainer.innerHTML = card1HTML + card2HTML;
+        resultsContainer.innerHTML = card1HTML;
         resultsContainer.classList.remove("hidden");
         resultsContainer.classList.add("fade-in");
       });
@@ -732,9 +639,6 @@
                 <h3 class="text-lg font-extrabold text-white">${title}</h3>
               </div>
               <div class="mt-6 p-5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
-                <svg class="w-8 h-8 text-amber-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
-                </svg>
                 <p class="text-sm font-semibold text-amber-200">Not available for this model</p>
               </div>
             </div>
@@ -803,7 +707,6 @@
       `;
     }
 
-    // Initialize app on load starting with Welcome screen
     (function init() {
       hydrateShanLogos();
       navigateTo({ view: "welcome", brand: "HERO", modelIndex: null }, true);
