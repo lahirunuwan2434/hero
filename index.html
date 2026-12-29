@@ -1,414 +1,813 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HERO Bike Loan Calculator</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero Bike Leasing &amp; Down Payment Calculator — Shan Enterprises</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
         }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .pop-in {
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.5); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    /* Smooth view transitions & subtle scrollbars */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Continuous smooth rotation for Welcome logo */
+    @keyframes spinSlow {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .logo-spin {
+      animation: spinSlow 9s linear infinite;
+      will-change: transform;
+    }
+
+    /* Persistent multi-layer background watermark across all views */
+    .bg-watermark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: #020617;
+    }
+
+    .bg-watermark-img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(115vmax, 1180px);
+      height: min(115vmax, 1180px);
+      object-fit: cover;
+      border-radius: 9999px;
+      opacity: 0.44;
+      filter: contrast(1.08) saturate(1.18) drop-shadow(0 0 60px rgba(239, 68, 68, 0.25));
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .bg-watermark-radial {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(2, 6, 23, 0.14) 0%, rgba(2, 6, 23, 0.52) 62%, rgba(2, 6, 23, 0.84) 100%),
+        linear-gradient(180deg, rgba(2, 6, 23, 0.36) 0%, rgba(2, 6, 23, 0.62) 100%);
+    }
+
+    /* Remove number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-red-600 selection:text-white relative">
 
-    <!-- Top Navigation Header -->
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateToBikes()">
-                <div class="bg-rose-600 p-2 rounded-xl shadow-inner">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <circle cx="5.5" cy="17.5" r="3.5"></circle>
-                        <circle cx="18.5" cy="17.5" r="3.5"></circle>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 6h2l3 8.5M9 17.5l3-6.5h4M9 17.5L6.5 11H11"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">HERO Loan Calculator</h1>
-                    <p class="text-xs text-slate-400">Installment & Eligibility Checker</p>
-                </div>
-            </div>
-            <div id="breadcrumb" class="text-xs sm:text-sm font-medium text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg">
-                HERO &gt; Select Bike
-            </div>
-        </div>
-    </header>
+  <!-- Persistent Background Watermark Layer (Always visible across Welcome, HERO Models, and Calculator) -->
+  <div id="globalBgLayer" class="bg-watermark-layer" aria-hidden="true">
+    <img
+      data-shan-logo="true"
+      alt=""
+      class="bg-watermark-img"
+    />
+    <div class="bg-watermark-radial"></div>
+  </div>
 
-    <!-- Custom Notification Banner -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden">
-        <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center space-x-3 text-sm font-medium">
-            <span id="toast-message"></span>
+  <!-- Top Navigation Header (Hidden on Welcome screen for clean splash experience) -->
+  <header id="appHeader" class="hidden sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-full overflow-hidden border border-red-500/50 shadow-lg shadow-red-600/20 group-hover:scale-105 transition-transform bg-slate-900 shrink-0">
+          <img data-shan-logo="true" alt="Shan Enterprises Logo" class="w-full h-full object-cover" />
         </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">HERO Bike Lease Calculator</h1>
+          <p class="text-[11px] text-slate-400 leading-tight">Shan Enterprises</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="headerBackBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Back</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  <!-- Main Content Container -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+    <!-- Breadcrumb -->
+    <nav id="breadcrumb" class="hidden mb-5 text-xs sm:text-sm text-slate-400 flex-wrap items-center gap-1.5" aria-label="Breadcrumb"></nav>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 1: HERO BIKE MODELS LIST VIEW                        -->
-        <!-- ========================================================= -->
-        <section id="view-bikes" class="fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
-                        HERO Bikes
-                    </h2>
-                </div>
-                <p class="text-sm text-slate-500">Click on a bike model to calculate installments</p>
+    <!-- Dynamic App Views -->
+    <div id="app" class="flex-1 flex flex-col"></div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="relative z-10 mt-auto border-t border-slate-800/70 bg-slate-950/75 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center text-xs text-slate-400 text-center">
+      <span class="font-medium">Developed by Lahiru Bandara</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Self-contained Shan Enterprises logo resolver:
+     * 1. Attempts external 'shan.jpeg' when served alongside the file.
+     * 2. Falls back to a high-resolution Canvas-rendered Data URI matching shan.jpeg
+     *    so the logo is NEVER missing even when opened standalone or on another device.
+     */
+    const SHAN_LOGO_DATA_URI = (function generateFallbackLogoDataURI() {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return "";
+
+        const cx = 256;
+        const cy = 256;
+
+        // Outer metallic ring
+        const outerGrad = ctx.createLinearGradient(0, 0, 512, 512);
+        outerGrad.addColorStop(0, "#f8fafc");
+        outerGrad.addColorStop(0.25, "#64748b");
+        outerGrad.addColorStop(0.5, "#ef4444");
+        outerGrad.addColorStop(0.75, "#cbd5e1");
+        outerGrad.addColorStop(1, "#334155");
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 246, 0, Math.PI * 2);
+        ctx.fillStyle = outerGrad;
+        ctx.fill();
+
+        // Dark inner disc
+        ctx.beginPath();
+        ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+        const innerGrad = ctx.createRadialGradient(cx, cy - 40, 30, cx, cy, 224);
+        innerGrad.addColorStop(0, "#27060a");
+        innerGrad.addColorStop(0.6, "#09090b");
+        innerGrad.addColorStop(1, "#020617");
+        ctx.fillStyle = innerGrad;
+        ctx.fill();
+
+        // Red inner accent ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, 212, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
+        ctx.stroke();
+
+        // Stylized Hero emblem mark
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(192, 72);
+        ctx.lineTo(222, 72);
+        ctx.lineTo(222, 148);
+        ctx.lineTo(192, 132);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(232, 82);
+        ctx.lineTo(256, 108);
+        ctx.lineTo(232, 134);
+        ctx.closePath();
+        ctx.fill();
+
+        // "Hero" wordmark
+        ctx.fillStyle = "#ff2a2a";
+        ctx.font = "900 44px Inter, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Hero", 266, 110);
+
+        // Dealer subtitle
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 14px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("AUTHORISED SALES DEALER", cx, 166);
+
+        // Stylized bike silhouette line
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(118, 224);
+        ctx.quadraticCurveTo(190, 182, 275, 200);
+        ctx.quadraticCurveTo(335, 175, 392, 218);
+        ctx.stroke();
+
+        // "SHAN" bold metallic red title
+        const shanGrad = ctx.createLinearGradient(0, 235, 0, 325);
+        shanGrad.addColorStop(0, "#fca5a5");
+        shanGrad.addColorStop(0.35, "#ef4444");
+        shanGrad.addColorStop(0.7, "#991b1b");
+        shanGrad.addColorStop(1, "#450a0a");
+        ctx.fillStyle = shanGrad;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 3;
+        ctx.font = "900 84px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeText("SHAN", cx, 290);
+        ctx.fillText("SHAN", cx, 290);
+
+        // "ENTERPRISES"
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "800 34px Inter, Arial, sans-serif";
+        ctx.fillText("ENTERPRISES", cx, 342);
+
+        // Sub-labels
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 14px Inter, Arial, sans-serif";
+        ctx.fillText("MOTOR BIKE DEALER", cx, 376);
+
+        ctx.fillStyle = "#f87171";
+        ctx.font = "700 16px Inter, Arial, sans-serif";
+        ctx.fillText("THIRAPPANE", cx, 408);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "italic 600 22px Inter, Arial, sans-serif";
+        ctx.fillText("Your Ride Our Pride", cx, 450);
+
+        return canvas.toDataURL("image/jpeg", 0.92);
+      } catch (err) {
+        return "";
+      }
+    })();
+
+    /**
+     * Hydrate all logo <img> elements with external shan.jpeg first,
+     * falling back automatically to the embedded Canvas Data URI.
+     */
+    function hydrateShanLogos() {
+      const imgs = document.querySelectorAll('img[data-shan-logo="true"]');
+      imgs.forEach((img) => {
+        if (img.dataset.hydrated === "true") return;
+        img.dataset.hydrated = "true";
+
+        img.onerror = function onLogoError() {
+          if (this.dataset.fallbackApplied === "true") return;
+          this.dataset.fallbackApplied = "true";
+          if (SHAN_LOGO_DATA_URI) {
+            this.src = SHAN_LOGO_DATA_URI;
+          }
+        };
+
+        // Start with embedded data URI if running from file:// or if external load fails,
+        // while also attempting external ./shan.jpeg when available.
+        const probe = new Image();
+        probe.onload = () => {
+          img.src = "./shan.jpeg";
+        };
+        probe.onerror = () => {
+          if (SHAN_LOGO_DATA_URI) {
+            img.dataset.fallbackApplied = "true";
+            img.src = SHAN_LOGO_DATA_URI;
+          }
+        };
+        img.src = SHAN_LOGO_DATA_URI || "./shan.jpeg";
+        probe.src = "./shan.jpeg";
+      });
+    }
+
+    /**
+     * Exact Bike Data from the Excel file (prices in LKR, t1 = 1st method Total, t2 = 2nd method Total)
+     */
+    const BIKE_DATA = {
+      HONDA: [
+        { name: "Dio 110 Normal", price: 690000, t1: 63390, t2: 48390 },
+        { name: "Dio 110 Digital", price: 740000, t1: 64390, t2: 49390 },
+        { name: "Dio 125 Normal", price: 790000, t1: 65390, t2: 50390 },
+        { name: "Dio Digital", price: 840000, t1: 66391, t2: 51391 }
+      ],
+      BAJAJ: [
+        { name: "Ct 100", price: 599950, t1: 72949, t2: 57949 },
+        { name: "Discover 125", price: 729950, t1: 74950, t2: 59950 },
+        { name: "Pulsar N160 Normal", price: 894950, t1: 79250, t2: 64250 },
+        { name: "Pulsar N160 Premium", price: 979950, t1: 79751, t2: 64751 },
+        { name: "Platina", price: 639950, t1: 73750, t2: 58750 },
+        { name: "Pulsar NS125", price: 795950, t1: 76870, t2: null },
+        { name: "Pulsar NS200", price: 1124950, t1: 83050, t2: null }
+      ],
+      HERO: [
+        { name: "Xoom 110", price: 674900, t1: 77248, t2: 57495 },
+        { name: "Xoom 110 FI", price: 695950, t1: 77668, t2: 58546.5 },
+        { name: "Xoom 110 Combat", price: 699900, t1: 77748, t2: 58745 },
+        { name: "Xoom 125R", price: 809900, t1: 79943, t2: 64240 },
+        { name: "HF DELUX", price: 560400, t1: 74962, t2: 51774 },
+        { name: "Hunk", price: 892400, t1: 78936, t2: 68363 }
+      ],
+      YAMAHA: [
+        { name: "Ray ZR 113", price: 689900, t1: 74909, t2: 55606 },
+        { name: "Ray ZR 113 Street Rally", price: 719900, t1: 75508, t2: 57105 },
+        { name: "Ray ZR 125", price: 824900, t1: 77605, t2: 62352 },
+        { name: "Ray ZR 125Street Rally", price: 854900, t1: 78202, t2: 63849 },
+        { name: "FZ Ver 2", price: 1069900, t1: 82496, t2: 74593 },
+        { name: "FZ Ver 4 FI New", price: 1229900, t1: 85689, t2: 82586 },
+        { name: "FZ Ver 4 FI Hybrid", price: 1289900, t1: 86887, t2: 85584 },
+        { name: "MT 15", price: 1479900, t1: 90681, t2: null }
+      ]
+    };
+
+    /**
+     * Lease tenure configurations (in months)
+     */
+    const tenures = [
+      { label: "1 Year", months: 12 },
+      { label: "1.5 Years", months: 18 },
+      { label: "2 Years", months: 24 },
+      { label: "2.5 Years", months: 30 },
+      { label: "3 Years", months: 36 },
+      { label: "3.5 Years", months: 42 },
+      { label: "4 Years", months: 48 }
+    ];
+
+    const ANNUAL_RATE = 0.33; // 33% annual interest rate
+    const MONTHLY_RATE = ANNUAL_RATE / 12;
+
+    function formatLKR(amount, decimals = 0) {
+      if (isNaN(amount) || amount === null) return "Rs. 0";
+      return "Rs. " + Number(amount).toLocaleString("en-LK", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function calculateEMI(principal, months) {
+      if (principal <= 0) return 0;
+      const r = MONTHLY_RATE;
+      const factor = Math.pow(1 + r, months);
+      return principal * ((r * factor) / (factor - 1));
+    }
+
+    /**
+     * Application state managed via HTML5 History API.
+     * Starts on 'welcome', then navigates to 'brand' with brand: 'HERO'.
+     */
+    let currentState = { view: "welcome", brand: "HERO", modelIndex: null };
+
+    const appEl = document.getElementById("app");
+    const appHeaderEl = document.getElementById("appHeader");
+    const breadcrumbEl = document.getElementById("breadcrumb");
+    const headerBackBtn = document.getElementById("headerBackBtn");
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
+
+    function buildHash(state) {
+      if (state.view === "welcome") return "#welcome";
+      if (state.view === "brand") return "#brand=HERO";
+      if (state.view === "calc" && state.modelIndex !== null) {
+        return `#brand=HERO&model=${state.modelIndex}`;
+      }
+      return "#welcome";
+    }
+
+    function navigateTo(nextState, replace = false) {
+      const normalized = {
+        view: nextState.view || "welcome",
+        brand: "HERO",
+        modelIndex: nextState.view === "calc" ? nextState.modelIndex : null
+      };
+      currentState = normalized;
+      const hash = buildHash(normalized);
+      try {
+        if (replace) {
+          history.replaceState(normalized, "", hash);
+        } else {
+          history.pushState(normalized, "", hash);
+        }
+      } catch (e) {
+        // Fallback if pushState is restricted in sandboxed iframes
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      if (currentState.view === "calc") {
+        navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
+      } else if (currentState.view === "brand") {
+        navigateTo({ view: "welcome", brand: "HERO", modelIndex: null });
+      }
+    }
+
+    headerBackBtn.addEventListener("click", goBack);
+    brandHomeBtn.addEventListener("click", () => {
+      navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
+    });
+
+    window.addEventListener("popstate", (event) => {
+      if (event.state && event.state.view) {
+        currentState = {
+          view: event.state.view,
+          brand: "HERO",
+          modelIndex: event.state.modelIndex ?? null
+        };
+      } else {
+        currentState = { view: "welcome", brand: "HERO", modelIndex: null };
+      }
+      render();
+    });
+
+    function renderHeaderControls() {
+      if (currentState.view === "welcome") {
+        appHeaderEl.classList.add("hidden");
+        breadcrumbEl.classList.add("hidden");
+        headerBackBtn.classList.add("hidden");
+        headerBackBtn.classList.remove("inline-flex");
+        return;
+      }
+
+      appHeaderEl.classList.remove("hidden");
+      breadcrumbEl.classList.remove("hidden");
+      headerBackBtn.classList.remove("hidden");
+      headerBackBtn.classList.add("inline-flex");
+
+      if (currentState.view === "brand") {
+        breadcrumbEl.innerHTML = `
+          <button type="button" data-nav="welcome" class="hover:text-white transition-colors">Welcome</button>
+          <span class="text-slate-600">/</span>
+          <span class="text-slate-200 font-medium">HERO</span>
+        `;
+      } else if (currentState.view === "calc") {
+        const bike = BIKE_DATA.HERO[currentState.modelIndex];
+        breadcrumbEl.innerHTML = `
+          <button type="button" data-nav="welcome" class="hover:text-white transition-colors">Welcome</button>
+          <span class="text-slate-600">/</span>
+          <button type="button" data-nav="brand" class="hover:text-white transition-colors">HERO</button>
+          <span class="text-slate-600">/</span>
+          <span class="text-slate-200 font-medium">${bike ? bike.name : "Calculator"}</span>
+        `;
+      }
+
+      breadcrumbEl.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-nav");
+          if (target === "welcome") {
+            navigateTo({ view: "welcome", brand: "HERO", modelIndex: null });
+          } else if (target === "brand") {
+            navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
+          }
+        });
+      });
+    }
+
+    function render() {
+      renderHeaderControls();
+
+      if (currentState.view === "brand") {
+        renderHeroModelsView();
+      } else if (currentState.view === "calc" && BIKE_DATA.HERO[currentState.modelIndex]) {
+        renderCalculatorView(currentState.modelIndex);
+      } else {
+        renderWelcomeView();
+      }
+
+      // Ensure every newly rendered logo <img> has its fallback & source hydrated
+      document.querySelectorAll('img[data-shan-logo="true"]').forEach((img) => {
+        delete img.dataset.hydrated;
+      });
+      hydrateShanLogos();
+    }
+
+    /**
+     * 1. Welcome Splash Screen
+     */
+    function renderWelcomeView() {
+      appEl.innerHTML = `
+        <section class="fade-in flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12">
+          <div class="w-full max-w-md rounded-3xl bg-slate-950/65 backdrop-blur-md border border-slate-700/70 p-8 sm:p-10 shadow-2xl shadow-black/50 flex flex-col items-center">
+            <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white mb-7">
+              Welcome
+            </h1>
+
+            <!-- Spinning Logo Frame -->
+            <div class="relative w-44 h-44 sm:w-52 sm:h-52 mb-8 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600/35 via-rose-500/10 to-slate-200/20 blur-md"></div>
+              <div class="relative w-full h-full rounded-full p-1.5 bg-gradient-to-tr from-red-500 via-slate-200 to-red-600 shadow-2xl logo-spin">
+                <img
+                  data-shan-logo="true"
+                  alt="Shan Enterprises Hero Authorised Sales Dealer Logo"
+                  class="w-full h-full rounded-full object-cover bg-slate-950"
+                />
+              </div>
             </div>
 
-            <div id="bikes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Populated dynamically via JS -->
-            </div>
+            <button
+              id="enterAppBtn"
+              type="button"
+              class="w-full sm:w-auto min-w-[200px] px-9 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-red-600/30 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-400"
+            >
+              Enter
+            </button>
+          </div>
         </section>
+      `;
 
-        <!-- ========================================================= -->
-        <!-- PAGE 2: LOAN CALCULATION VIEW                             -->
-        <!-- ========================================================= -->
-        <section id="view-calculator" class="hidden fade-in">
-            <div class="mb-6">
-                <button onclick="navigateToBikes()" class="inline-flex items-center text-sm font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl transition-colors mb-4 cursor-pointer">
-                    &larr; Back to HERO Bikes
+      document.getElementById("enterAppBtn").addEventListener("click", () => {
+        navigateTo({ view: "brand", brand: "HERO", modelIndex: null });
+      });
+    }
+
+    /**
+     * 2. HERO Models View (ONLY HERO bike models)
+     */
+    function renderHeroModelsView() {
+      const models = BIKE_DATA.HERO;
+
+      appEl.innerHTML = `
+        <section class="fade-in">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider text-red-300 bg-red-500/15 border border-red-500/30 mb-2">
+                Authorised Dealer
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">HERO Models</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            ${models.map((bike, idx) => `
+              <button
+                type="button"
+                data-model-idx="${idx}"
+                class="group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-slate-950/65 backdrop-blur-md hover:bg-slate-900/80 border border-slate-800/90 hover:border-red-500/60 transition-all duration-150 text-left focus:outline-none focus:ring-2 focus:ring-red-500"
+              >
+                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-red-200 transition-colors">${bike.name}</h3>
+
+                <div class="flex items-center justify-between sm:justify-end gap-4">
+                  <span class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums">${formatLKR(bike.price)}</span>
+                  <div class="w-8 h-8 rounded-lg bg-slate-950/80 border border-slate-700/60 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:border-red-500/50 transition-all shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      appEl.querySelectorAll("[data-model-idx]").forEach((item) => {
+        item.addEventListener("click", () => {
+          const modelIndex = parseInt(item.getAttribute("data-model-idx"), 10);
+          navigateTo({ view: "calc", brand: "HERO", modelIndex });
+        });
+      });
+    }
+
+    /**
+     * 3. Calculator View: Down Payment Input + 1st & 2nd Method Results
+     */
+    function renderCalculatorView(modelIndex) {
+      const bike = BIKE_DATA.HERO[modelIndex];
+
+      appEl.innerHTML = `
+        <section class="fade-in space-y-6">
+          <div class="rounded-2xl bg-slate-950/70 backdrop-blur-md border border-slate-800 p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 mb-2">
+                  HERO
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${bike.name}</h2>
+              </div>
+              <div class="sm:text-right bg-slate-950/80 border border-slate-800/80 rounded-xl px-4 py-3">
+                <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bike Price</span>
+                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">${formatLKR(bike.price)}</span>
+              </div>
+            </div>
+
+            <form id="calcForm" class="mt-5" novalidate>
+              <label for="downPaymentInput" class="block text-sm font-semibold text-slate-200 mb-2">
+                Down Payment (Rs.)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm select-none">Rs.</span>
+                  <input
+                    id="downPaymentInput"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="Enter down payment amount (e.g., 250000)"
+                    class="w-full pl-12 pr-4 py-3.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all tabular-nums"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-red-600/25 transition-all cursor-pointer"
+                >
+                  Process
                 </button>
+              </div>
+              <div id="validationMsg" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-medium"></div>
+            </form>
+          </div>
 
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 mb-1">
-                            HERO
-                        </span>
-                        <h2 id="calc-bike-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                            Bike Model Name
-                        </h2>
-                    </div>
-                    <div class="sm:text-right bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
-                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Bike Price</span>
-                        <span id="calc-bike-price" class="text-xl sm:text-2xl font-extrabold text-rose-600">
-                            Rs. 0.00
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Methods Grid -->
-            <div id="methods-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                <!-- ==================== FIRST METHOD PANEL ==================== -->
-                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
-                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
-                        <h3 class="text-xl font-extrabold text-slate-800">First Method</h3>
-                        <span class="w-3 h-3 rounded-full bg-blue-600"></span>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label for="dp-method-1" class="block text-sm font-bold text-slate-700 mb-1.5">
-                                Down Payment (Rs.)
-                            </label>
-                            <div class="flex gap-2">
-                                <input 
-                                    type="number" 
-                                    id="dp-method-1" 
-                                    placeholder="Enter Down Payment" 
-                                    min="0"
-                                    step="any"
-                                    onkeydown="if(event.key === 'Enter') processMethod(1)"
-                                    class="w-full px-4 py-3 text-lg font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                                >
-                                <button 
-                                    onclick="processMethod(1)" 
-                                    class="px-6 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl shadow-sm transition-all cursor-pointer shrink-0">
-                                    Process
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="status-method-1" class="hidden flex items-center justify-center py-3"></div>
-
-                        <div id="results-method-1" class="hidden pt-2 space-y-2.5 fade-in">
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">01 Year</span>
-                                <span id="m1-y1" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">02 Year</span>
-                                <span id="m1-y2" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">03 Year</span>
-                                <span id="m1-y3" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">04 Year</span>
-                                <span id="m1-y4" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ==================== SECOND METHOD PANEL ==================== -->
-                <div id="panel-method-2" class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
-                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
-                        <h3 class="text-xl font-extrabold text-slate-800">Second Method</h3>
-                        <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label for="dp-method-2" class="block text-sm font-bold text-slate-700 mb-1.5">
-                                Down Payment (Rs.)
-                            </label>
-                            <div class="flex gap-2">
-                                <input 
-                                    type="number" 
-                                    id="dp-method-2" 
-                                    placeholder="Enter Down Payment" 
-                                    min="0"
-                                    step="any"
-                                    onkeydown="if(event.key === 'Enter') processMethod(2)"
-                                    class="w-full px-4 py-3 text-lg font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
-                                >
-                                <button 
-                                    onclick="processMethod(2)" 
-                                    class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-sm transition-all cursor-pointer shrink-0">
-                                    Process
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="status-method-2" class="hidden flex items-center justify-center py-3"></div>
-
-                        <div id="results-method-2" class="hidden pt-2 space-y-2.5 fade-in">
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">01 Year</span>
-                                <span id="m2-y1" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">02 Year</span>
-                                <span id="m2-y2" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">03 Year</span>
-                                <span id="m2-y3" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
-                                <span class="font-bold text-slate-700">04 Year</span>
-                                <span id="m2-y4" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+          <div id="resultsContainer" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </section>
+      `;
 
-    </main>
+      const form = document.getElementById("calcForm");
+      const input = document.getElementById("downPaymentInput");
+      const validationMsg = document.getElementById("validationMsg");
+      const resultsContainer = document.getElementById("resultsContainer");
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        Develop by Lahiru Bandara
-    </footer>
+      if (window.innerWidth >= 640) {
+        input.focus();
+      }
 
-    <!-- HERO JavaScript Logic -->
-    <script>
-        const HERO_BIKES = [
-            {"name": "Xoom 110", "price": 699900, "amount1": 777148, "amount2": 758145},
-            {"name": "Xoom 110 FI", "price": 720900, "amount1": 798568, "amount2": 780195},
-            {"name": "Xoom 110 Combat", "price": 724900, "amount1": 802648, "amount2": 784395},
-            {"name": "Xoom 125R", "price": 834900, "amount1": 914843, "amount2": 899890},
-            {"name": "HF DELUX", "price": 585400, "amount1": 660362, "amount2": 637924, "hideMethod2": true},
-            {"name": "Xtreme", "price": 784400, "amount1": 863336, "amount2": 846868, "hideMethod2": true},
-            {"name": "Hunk", "price": 917400, "amount1": 998991, "amount2": 986513}
-        ];
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawVal = input.value.trim();
 
-        let currentBike = null;
-        let toastTimeout = null;
+        validationMsg.classList.add("hidden");
+        validationMsg.textContent = "";
 
-        const viewBikes = document.getElementById('view-bikes');
-        const viewCalculator = document.getElementById('view-calculator');
-        const breadcrumb = document.getElementById('breadcrumb');
-
-        function formatCurrency(amount, showDecimals = true) {
-            if (isNaN(amount) || amount < 0) amount = 0;
-            const options = showDecimals
-                ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                : { minimumFractionDigits: 0, maximumFractionDigits: 0 };
-            return 'Rs. ' + amount.toLocaleString('en-US', options);
+        if (rawVal === "" || isNaN(Number(rawVal))) {
+          showValidation("Please enter a valid Down Payment amount.");
+          resultsContainer.classList.add("hidden");
+          return;
         }
 
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const msgEl = document.getElementById('toast-message');
-            msgEl.textContent = message;
-            container.classList.remove('hidden');
+        const downPayment = Number(rawVal);
 
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                container.classList.add('hidden');
-            }, 3000);
+        if (downPayment < 0) {
+          showValidation("Down Payment cannot be a negative amount.");
+          resultsContainer.classList.add("hidden");
+          return;
         }
 
-        function navigateToBikes() {
-            currentBike = null;
-            breadcrumb.textContent = 'HERO > Select Bike';
+        const card1HTML = buildMethodCard({
+          title: "1st Method - Special Downpayment",
+          limitPct: 70,
+          bikePrice: bike.price,
+          downPayment,
+          totalDeduction: bike.t1,
+          isAvailable: bike.t1 !== null
+        });
 
-            const grid = document.getElementById('bikes-grid');
-            grid.innerHTML = '';
+        const card2HTML = buildMethodCard({
+          title: "02nd Method - Normal Process",
+          limitPct: 75,
+          bikePrice: bike.price,
+          downPayment,
+          totalDeduction: bike.t2,
+          isAvailable: bike.t2 !== null
+        });
 
-            HERO_BIKES.forEach((bike, index) => {
-                const card = document.createElement('button');
-                card.className = 'group bg-white hover:bg-rose-50/60 border-2 border-slate-200 hover:border-rose-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-between text-left cursor-pointer';
-                card.onclick = () => selectBike(index);
+        resultsContainer.innerHTML = card1HTML + card2HTML;
+        resultsContainer.classList.remove("hidden");
+        resultsContainer.classList.add("fade-in");
+      });
 
-                card.innerHTML = `
-                    <div class="pr-4">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-rose-600 transition-colors">HERO</span>
-                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 group-hover:text-rose-900 mt-0.5 transition-colors">${bike.name}</h3>
-                    </div>
-                    <div class="text-right shrink-0 bg-slate-100 group-hover:bg-rose-600 px-3.5 py-2 rounded-xl transition-colors">
-                        <span class="block text-[11px] font-medium text-slate-500 group-hover:text-rose-100">Price</span>
-                        <span class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-white">${formatCurrency(bike.price, false)}</span>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+      function showValidation(msg) {
+        validationMsg.textContent = msg;
+        validationMsg.classList.remove("hidden");
+      }
+    }
 
-            viewBikes.classList.remove('hidden');
-            viewCalculator.classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    function buildMethodCard({ title, limitPct, bikePrice, downPayment, totalDeduction, isAvailable }) {
+      if (!isAvailable) {
+        return `
+          <article class="rounded-2xl bg-slate-950/70 backdrop-blur-md border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <h3 class="text-lg font-extrabold text-white">${title}</h3>
+              </div>
+              <div class="mt-6 p-5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
+                <svg class="w-8 h-8 text-amber-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
+                </svg>
+                <p class="text-sm font-semibold text-amber-200">Not available for this model</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }
 
-        function selectBike(bikeIndex) {
-            currentBike = HERO_BIKES[bikeIndex];
-            if (!currentBike) return;
+      const netDownPayment = downPayment - totalDeduction;
+      const rawLoanAmount = bikePrice - netDownPayment;
+      const loanAmount = Math.max(0, rawLoanAmount);
+      const ltvRatio = (rawLoanAmount / bikePrice) * 100;
+      const isApproved = downPayment >= totalDeduction && ltvRatio <= limitPct;
 
-            document.getElementById('calc-bike-name').textContent = currentBike.name;
-            document.getElementById('calc-bike-price').textContent = formatCurrency(currentBike.price, false);
-            breadcrumb.textContent = `HERO > ${currentBike.name}`;
+      const statusBadge = isApproved
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+             <span class="text-sm leading-none">&#10003;</span> Approved
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+             <span class="text-sm leading-none">&#10007;</span> Not eligible
+           </span>`;
 
-            const panelMethod2 = document.getElementById('panel-method-2');
-            const methodsGrid = document.getElementById('methods-grid');
+      const borderAccent = isApproved ? "border-emerald-500/35" : "border-rose-500/35";
 
-            if (currentBike.hideMethod2) {
-                panelMethod2.classList.add('hidden');
-                methodsGrid.classList.remove('lg:grid-cols-2');
-                methodsGrid.classList.add('max-w-xl', 'mx-auto');
-            } else {
-                panelMethod2.classList.remove('hidden');
-                methodsGrid.classList.add('lg:grid-cols-2');
-                methodsGrid.classList.remove('max-w-xl', 'mx-auto');
-            }
+      return `
+        <article class="rounded-2xl bg-slate-950/70 backdrop-blur-md border ${borderAccent} p-5 sm:p-6 shadow-xl flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <h3 class="text-lg font-extrabold text-white">${title}</h3>
+            ${statusBadge}
+          </div>
 
-            resetMethodUI(1);
-            resetMethodUI(2);
+          ${isApproved ? `
+            <div class="mt-5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                Monthly Installments
+              </h4>
+              <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/70">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-900/90 text-slate-400 text-[11px] uppercase tracking-wider">
+                      <th class="py-2.5 px-3.5 text-left font-semibold">Period</th>
+                      <th class="py-2.5 px-3.5 text-center font-semibold">Months</th>
+                      <th class="py-2.5 px-3.5 text-right font-semibold">Monthly EMI</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/70">
+                    ${tenures.map((t) => {
+                      const emi = calculateEMI(loanAmount, t.months);
+                      return `
+                        <tr class="hover:bg-slate-900/60 transition-colors">
+                          <td class="py-2.5 px-3.5 font-medium text-slate-200">${t.label}</td>
+                          <td class="py-2.5 px-3.5 text-center text-slate-400 tabular-nums">${t.months}</td>
+                          <td class="py-2.5 px-3.5 text-right font-bold text-white tabular-nums">${formatLKR(emi, 2)}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : `
+            <div class="mt-6 p-6 rounded-xl bg-rose-500/10 border border-rose-500/25 text-center">
+              <p class="text-base font-bold text-rose-300">Not eligible</p>
+            </div>
+          `}
+        </article>
+      `;
+    }
 
-            viewBikes.classList.add('hidden');
-            viewCalculator.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function resetMethodUI(methodNum) {
-            document.getElementById(`dp-method-${methodNum}`).value = '';
-            const statusEl = document.getElementById(`status-method-${methodNum}`);
-            statusEl.innerHTML = '';
-            statusEl.classList.add('hidden');
-            document.getElementById(`results-method-${methodNum}`).classList.add('hidden');
-        }
-
-        function calculateMonthlyInstallment(principal, years) {
-            if (principal <= 0) return 0;
-            const annualRate = 0.33;
-            const monthlyRate = annualRate / 12;
-            const months = years * 12;
-            const factor = Math.pow(1 + monthlyRate, months);
-            return (principal * monthlyRate * factor) / (factor - 1);
-        }
-
-        function processMethod(methodNum) {
-            if (!currentBike) return;
-
-            const inputEl = document.getElementById(`dp-method-${methodNum}`);
-            const rawVal = inputEl.value.trim();
-
-            if (rawVal === '' || isNaN(Number(rawVal)) || Number(rawVal) < 0) {
-                showToast('Please enter a valid Down Payment amount.');
-                inputEl.focus();
-                return;
-            }
-
-            const downPayment = parseFloat(rawVal);
-            const excelAmount = (methodNum === 1) ? currentBike.amount1 : currentBike.amount2;
-            const loanPrincipal = excelAmount - downPayment;
-            const ratio = (loanPrincipal / currentBike.price) * 100;
-            const threshold = (methodNum === 1) ? 70 : 75;
-            const isApproved = ratio < threshold;
-
-            const statusEl = document.getElementById(`status-method-${methodNum}`);
-            statusEl.classList.remove('hidden');
-
-            if (isApproved) {
-                statusEl.innerHTML = `
-                    <div class="pop-in w-14 h-14 rounded-full bg-emerald-100 border-2 border-emerald-500 flex items-center justify-center shadow-sm">
-                        <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                    </div>
-                `;
-            } else {
-                statusEl.innerHTML = `
-                    <div class="pop-in w-14 h-14 rounded-full bg-red-100 border-2 border-red-500 flex items-center justify-center shadow-sm">
-                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </div>
-                `;
-            }
-
-            const y1 = calculateMonthlyInstallment(loanPrincipal, 1);
-            const y2 = calculateMonthlyInstallment(loanPrincipal, 2);
-            const y3 = calculateMonthlyInstallment(loanPrincipal, 3);
-            const y4 = calculateMonthlyInstallment(loanPrincipal, 4);
-
-            document.getElementById(`m${methodNum}-y1`).textContent = formatCurrency(y1, true);
-            document.getElementById(`m${methodNum}-y2`).textContent = formatCurrency(y2, true);
-            document.getElementById(`m${methodNum}-y3`).textContent = formatCurrency(y3, true);
-            document.getElementById(`m${methodNum}-y4`).textContent = formatCurrency(y4, true);
-
-            document.getElementById(`results-method-${methodNum}`).classList.remove('hidden');
-        }
-
-        // Load HERO bikes on startup
-        navigateToBikes();
-    </script>
+    // Initialize app on load starting with Welcome screen
+    (function init() {
+      hydrateShanLogos();
+      navigateTo({ view: "welcome", brand: "HERO", modelIndex: null }, true);
+    })();
+  </script>
 </body>
 </html>
-```[cite: 1]
